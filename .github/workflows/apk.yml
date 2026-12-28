@@ -11,10 +11,12 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - name: Derle
         run: |
-          unzip -o futbol-sim.zip
-          cd futbol-sim
-          npm install
-          npm run prepare-www
+          mkdir -p www
+          cp -r . www/ 2>/dev/null || true
+          rm -rf www/.github www/android
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npx cap init "Futbol Sim" "com.benfero.futbolsim" --web-dir=www
           npx cap add android
           npx cap sync android
           sed -i 's/<activity/<activity android:screenOrientation="sensorLandscape"/' android/app/src/main/AndroidManifest.xml
@@ -24,4 +26,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: futbol-sim-apk
-          path: futbol-sim/android/app/build/outputs/apk/debug/app-debug.apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
